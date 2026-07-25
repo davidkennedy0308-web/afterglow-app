@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Afterglow — Party Feed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #14111E;
+    --bg-raised: #1E192B;
+    --card: #211C30;
+    --flash: #FFB84D;
+    --coral: #FF5C7A;
+    --text: #F6F1EA;
+    --text-dim: #A79FBB;
+    --line: #332C46;
+    --ok: #6EE7B7;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(255,184,77,0.08), transparent 40%),
+      radial-gradient(circle at 85% 20%, rgba(255,92,122,0.08), transparent 40%);
+  }
+
+  .app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* ---------- Header ---------- */
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(20,17,30,0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 18px 12px;
+  }
+  .brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--flash); box-shadow: 0 0 10px var(--flash); }
+  .party-stub {
+    margin-top: 8px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--bg-raised);
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+    padding: 8px 12px;
+  }
+  .party-stub .label { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--text-dim); letter-spacing: 1.5px; text-transform: uppercase; }
+  .party-stub .code { font-family: 'Space Mono', monospace; font-size: 16px; font-weight: 700; letter-spacing: 3px; color: var(--flash); }
+  .stub-actions { display: flex; gap: 8px; }
+  .party-stub button {
+    background: none; border: 1px solid var(--line); color: var(--text-dim);
+    font-family: 'Inter', sans-serif; font-size: 12px; padding: 6px 10px; border-radius: 8px; cursor: pointer;
+  }
+  #inviteBtn { border-color: var(--flash); color: var(--flash); }
+
+  .who-here {
+    margin-top: 8px; font-family: 'Space Mono', monospace; font-size: 11px;
+    color: var(--text-dim); padding: 0 2px;
+  }
+  .who-here b { color: var(--text); font-weight: 700; }
+
+  .last-call-banner {
+    margin-top: 8px; background: rgba(255,92,122,0.12); border: 1px solid var(--coral);
+    color: var(--text); font-size: 12px; padding: 8px 12px; border-radius: 10px;
+  }
+  #endPartyBtn { border-color: var(--coral); color: var(--coral); }
+
+  .view-wrapped-btn {
+    margin: 4px 18px 0; padding: 14px; text-align: center; border-radius: 12px; cursor: pointer;
+    background: linear-gradient(135deg, var(--flash), var(--coral)); color: #14111E;
+    font-weight: 700; font-size: 15px;
+  }
+
+  /* ---------- Feed ---------- */
+  main { flex: 1; padding: 20px 18px 120px; }
+  .empty {
+    margin-top: 60px; text-align: center; color: var(--text-dim);
+  }
+  .empty .big { font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: var(--text); letter-spacing: 0.5px; margin-bottom: 6px; }
+
+  .feed { display: flex; flex-direction: column; gap: 22px; }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 10px 10px 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    transform: rotate(var(--tilt, 0deg));
+    animation: drop 0.5s cubic-bezier(.2,.9,.3,1.2);
+  }
+  @keyframes drop {
+    from { opacity: 0; transform: translateY(16px) rotate(var(--tilt, 0deg)) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) rotate(var(--tilt, 0deg)) scale(1); }
+  }
+
+  .card .media-wrap { border-radius: 8px; overflow: hidden; background: #0d0b14; position: relative; }
+  .card img, .card video { width: 100%; display: block; max-height: 520px; object-fit: cover; }
+
+  .card .meta {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 4px 2px;
+  }
+  .card .who { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--text-dim); }
+  .card .who b { color: var(--text); font-weight: 700; }
+  .card .time { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text-dim); opacity: 0.7; }
+
+  .reactions { display: flex; gap: 6px; padding: 8px 4px 2px; flex-wrap: wrap; }
+  .react-btn {
+    border: 1px solid var(--line); background: var(--bg-raised); color: var(--text);
+    border-radius: 999px; padding: 5px 11px; font-size: 14px; cursor: pointer;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .react-btn .n { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text-dim); }
+  .react-btn.active { border-color: var(--flash); background: rgba(255,184,77,0.12); }
+
+  /* ---------- Capture bar ---------- */
+  .capture-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: center; gap: 22px;
+    padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, rgba(20,17,30,1), rgba(20,17,30,0));
+  }
+  .library-btn {
+    width: 46px; height: 46px; border-radius: 12px;
+    background: var(--bg-raised); border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; cursor: pointer; flex-shrink: 0;
+  }
+  .library-btn:active { transform: scale(0.94); }
+  .capture-spacer { width: 46px; flex-shrink: 0; }
+  .capture-btn {
+    width: 68px; height: 68px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff, var(--flash) 60%, var(--coral) 130%);
+    border: 4px solid var(--bg);
+    box-shadow: 0 0 0 2px var(--flash), 0 8px 24px rgba(255,92,122,0.35);
+    cursor: pointer;
+  }
+  .capture-btn:active { transform: scale(0.94); }
+  #fileInput { display: none; }
+
+  /* ---------- Flash overlay ---------- */
+  .flash-overlay {
+    position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 100;
+  }
+  .flash-overlay.go { animation: flash 0.45s ease-out; }
+  @keyframes flash { 0% { opacity: 0.95; } 100% { opacity: 0; } }
+
+  /* ---------- Gate screen ---------- */
+  .gate {
+    flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px;
+  }
+  .gate .headline { font-family: 'Bebas Neue', sans-serif; font-size: 44px; line-height: 0.95; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .gate .headline span { color: var(--flash); }
+  .gate .sub { color: var(--text-dim); font-size: 14px; margin-bottom: 28px; }
+  .gate label { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); display: block; margin-bottom: 8px; }
+  #recentParties { margin-bottom: 22px; }
+  .recent-list { display: flex; flex-direction: column; gap: 8px; }
+  .recent-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--bg-raised); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 14px; cursor: pointer;
+  }
+  .recent-item:active { border-color: var(--flash); }
+  .recent-item .code { font-family: 'Space Mono', monospace; font-size: 14px; font-weight: 700; color: var(--flash); letter-spacing: 1px; }
+  .recent-item .arrow { color: var(--text-dim); font-size: 15px; }
+  .recent-item-actions { display: flex; align-items: center; gap: 10px; }
+  .recent-remove {
+    background: none; border: none; color: var(--text-dim); font-size: 13px;
+    width: 24px; height: 24px; border-radius: 50%; cursor: pointer;
+  }
+  .recent-remove:active { background: rgba(255,92,122,0.15); color: var(--coral); }
+  .gate input {
+    width: 100%; background: var(--bg-raised); border: 1px solid var(--line); color: var(--text);
+    padding: 14px 14px; border-radius: 10px; font-size: 16px; font-family: 'Inter', sans-serif; margin-bottom: 18px;
+  }
+  .gate input:focus { outline: none; border-color: var(--flash); }
+  .gate .row { display: flex; gap: 10px; }
+  .gate button.primary {
+    flex: 1; background: linear-gradient(135deg, var(--flash), var(--coral));
+    color: #14111E; font-weight: 700; border: none; padding: 14px; border-radius: 10px; font-size: 15px; cursor: pointer;
+  }
+  .gate button.ghost {
+    flex: 1; background: none; border: 1px solid var(--line); color: var(--text); padding: 14px; border-radius: 10px; font-size: 15px; cursor: pointer;
+  }
+  .gate .err { color: var(--coral); font-size: 13px; margin-top: -10px; margin-bottom: 14px; min-height: 16px; }
+
+  .toast {
+    position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+    background: var(--bg-raised); border: 1px solid var(--line); color: var(--text);
+    padding: 10px 16px; border-radius: 999px; font-size: 13px; z-index: 90;
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .toast.show { opacity: 1; }
+
+  /* ---------- In-app camera ---------- */
+  .camera-overlay, .preview-overlay {
+    position: fixed; inset: 0; background: #000; z-index: 200;
+    display: none; flex-direction: column;
+  }
+  .camera-overlay.open, .preview-overlay.open { display: flex; }
+
+  .camera-video-wrap { flex: 1; position: relative; overflow: hidden; background: #000; }
+  #cameraVideo, #previewImg, #previewVideo {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  #cameraVideo.front { transform: scaleX(-1); }
+
+  .camera-top-bar {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 5;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.55), transparent);
+  }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(20,17,30,0.55); border: 1px solid rgba(255,255,255,0.15);
+    color: #fff; font-size: 18px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+
+  .rec-pill {
+    display: none; align-items: center; gap: 6px;
+    background: rgba(255,92,122,0.18); border: 1px solid var(--coral);
+    color: #fff; font-family: 'Space Mono', monospace; font-size: 12px;
+    padding: 5px 10px; border-radius: 999px;
+  }
+  .rec-pill.show { display: flex; }
+  .rec-pill .rdot { width: 8px; height: 8px; border-radius: 50%; background: var(--coral); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  .camera-bottom-bar {
+    position: absolute; bottom: 0; left: 0; right: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
+    padding: 20px 16px calc(24px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, rgba(0,0,0,0.65), transparent);
+  }
+
+  .mode-toggle { display: flex; gap: 6px; background: rgba(20,17,30,0.5); padding: 4px; border-radius: 999px; }
+  .mode-toggle button {
+    border: none; background: none; color: rgba(255,255,255,0.6);
+    font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
+    padding: 7px 14px; border-radius: 999px; cursor: pointer;
+  }
+  .mode-toggle button.active { background: #fff; color: #14111E; font-weight: 700; }
+
+  .shutter-row { display: flex; align-items: center; justify-content: center; width: 100%; position: relative; }
+  .shutter {
+    width: 74px; height: 74px; border-radius: 50%;
+    background: #fff; border: 5px solid rgba(255,255,255,0.35);
+    cursor: pointer; transition: transform 0.1s;
+  }
+  .shutter:active { transform: scale(0.92); }
+  .shutter.video-mode { background: var(--coral); }
+  .shutter.recording { border-radius: 16px; width: 34px; height: 34px; background: var(--coral); }
+
+  /* ---------- Preview / post screen ---------- */
+  .preview-overlay { justify-content: space-between; }
+  .preview-media-wrap { flex: 1; display: flex; align-items: center; justify-content: center; background: #000; overflow: hidden; }
+  #previewVideo { object-fit: contain; }
+  .preview-bottom-bar {
+    display: flex; gap: 12px; padding: 18px 18px calc(20px + env(safe-area-inset-bottom));
+    background: rgba(20,17,30,0.9);
+  }
+  .preview-bottom-bar button {
+    flex: 1; padding: 15px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; border: none;
+  }
+  .preview-bottom-bar .retake { background: rgba(255,255,255,0.1); color: #fff; }
+  .preview-bottom-bar .post { background: linear-gradient(135deg, var(--flash), var(--coral)); color: #14111E; }
+
+  .camera-error {
+    position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; padding: 30px; text-align: center; color: var(--text-dim); background: #000;
+  }
+  .camera-error.show { display: flex; }
+  .camera-error button {
+    background: var(--bg-raised); border: 1px solid var(--line); color: var(--text);
+    padding: 10px 18px; border-radius: 10px; cursor: pointer;
+  }
+
+  /* ---------- Pinned media grid + expand ---------- */
+  .pin-grid { display: grid; gap: 4px; }
+  .pin-grid.one { grid-template-columns: 1fr; }
+  .pin-grid.two { grid-template-columns: 1fr 1fr; }
+  .media-item { position: relative; }
+  .pin-grid .media-item img, .pin-grid .media-item video { width: 100%; display: block; max-height: 520px; object-fit: cover; }
+  .pin-grid.two .media-item img, .pin-grid.two .media-item video { max-height: 320px; }
+
+  .more-pill {
+    display: block; margin: 8px auto 0; background: var(--bg-raised); border: 1px solid var(--line);
+    color: var(--text); font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: 0.5px;
+    padding: 7px 14px; border-radius: 999px; cursor: pointer;
+  }
+  .expand-grid {
+    display: none; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 8px;
+  }
+  .expand-grid.open { display: grid; }
+  .expand-grid .media-item { aspect-ratio: 1; overflow: hidden; border-radius: 6px; }
+  .expand-grid .media-item img, .expand-grid .media-item video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .dl-btn {
+    position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%;
+    background: rgba(20,17,30,0.65); border: 1px solid rgba(255,255,255,0.25);
+    display: flex; align-items: center; justify-content: center; color: #fff; font-size: 15px;
+    text-decoration: none; z-index: 2;
+  }
+  .expand-grid .dl-btn { width: 26px; height: 26px; font-size: 12px; top: 5px; right: 5px; }
+
+  /* ---------- Comments ---------- */
+  .comments { padding: 10px 4px 2px; border-top: 1px solid var(--line); margin-top: 10px; }
+  .comment-list { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
+  .comment-line { font-size: 13px; color: var(--text); line-height: 1.4; }
+  .comment-line b { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--flash); font-weight: 700; margin-right: 5px; }
+  .comment-form { display: flex; gap: 8px; }
+  .comment-form input {
+    flex: 1; background: var(--bg-raised); border: 1px solid var(--line); color: var(--text);
+    padding: 9px 12px; border-radius: 999px; font-size: 13px; font-family: 'Inter', sans-serif;
+  }
+  .comment-form input:focus { outline: none; border-color: var(--flash); }
+  .comment-form button {
+    background: var(--flash); color: #14111E; border: none; width: 34px; height: 34px; border-radius: 50%;
+    font-size: 15px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+  }
+
+  /* ---------- Batch review / pin picker ---------- */
+  .batch-overlay {
+    position: fixed; inset: 0; background: var(--bg); z-index: 210;
+    display: none; flex-direction: column;
+  }
+  .batch-overlay.open { display: flex; }
+  .batch-top-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: calc(14px + env(safe-area-inset-top)) 16px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .batch-title { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--text-dim); text-align: center; flex: 1; }
+  .batch-grid {
+    flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 12px;
+  }
+  .batch-thumb {
+    position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden;
+    border: 2px solid transparent; cursor: pointer;
+  }
+  .batch-thumb img, .batch-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .batch-thumb.pinned { border-color: var(--flash); }
+  .batch-thumb .pin-badge {
+    position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; border-radius: 50%;
+    background: rgba(20,17,30,0.7); border: 1px solid rgba(255,255,255,0.3);
+    display: flex; align-items: center; justify-content: center; font-size: 12px; color: #fff;
+  }
+  .batch-thumb.pinned .pin-badge { background: var(--flash); color: #14111E; border-color: var(--flash); }
+  .batch-bottom-bar { padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+  .post-batch-btn {
+    width: 100%; background: linear-gradient(135deg, var(--flash), var(--coral)); color: #14111E;
+    font-weight: 700; border: none; padding: 15px; border-radius: 12px; font-size: 15px; cursor: pointer;
+  }
+
+  /* ---------- Party Wrapped ---------- */
+  .wrapped-overlay {
+    position: fixed; inset: 0; background: var(--bg); z-index: 220;
+    display: none; flex-direction: column;
+  }
+  .wrapped-overlay.open { display: flex; }
+  .wrapped-top-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: calc(14px + env(safe-area-inset-top)) 16px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .wrapped-content { flex: 1; overflow-y: auto; padding: 20px 18px calc(30px + env(safe-area-inset-bottom)); }
+
+  .wrapped-hero {
+    font-family: 'Bebas Neue', sans-serif; font-size: 34px; letter-spacing: 0.5px; line-height: 1;
+    margin-bottom: 4px;
+  }
+  .wrapped-hero span { color: var(--flash); }
+  .wrapped-sub { color: var(--text-dim); font-size: 13px; margin-bottom: 22px; }
+
+  .wrapped-stats-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 26px;
+  }
+  .wrapped-stat {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px;
+  }
+  .wrapped-stat .num { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--flash); line-height: 1; }
+  .wrapped-stat .lbl { font-family: 'Space Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); margin-top: 4px; }
+
+  .wrapped-section-title {
+    font-family: 'Space Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px;
+    color: var(--text-dim); margin: 24px 0 10px;
+  }
+
+  .award-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    overflow: hidden; margin-bottom: 14px;
+  }
+  .award-card .award-label {
+    padding: 10px 14px 0; font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 0.5px;
+  }
+  .award-card .award-media img, .award-card .award-media video {
+    width: 100%; max-height: 320px; object-fit: cover; display: block; margin-top: 8px;
+  }
+  .award-card .award-meta { padding: 8px 14px 12px; font-size: 12px; color: var(--text-dim); font-family: 'Space Mono', monospace; }
+
+  .mvp-options { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .mvp-option {
+    background: var(--bg-raised); border: 1px solid var(--line); color: var(--text);
+    padding: 9px 14px; border-radius: 999px; font-size: 13px; cursor: pointer;
+  }
+  .mvp-option:active { border-color: var(--flash); }
+
+  .mvp-bar-row { margin-bottom: 8px; }
+  .mvp-bar-row .mvp-name-line {
+    display: flex; justify-content: space-between; font-size: 12px; color: var(--text); margin-bottom: 3px;
+  }
+  .mvp-bar-track { background: var(--bg-raised); border-radius: 999px; height: 8px; overflow: hidden; }
+  .mvp-bar-fill { background: linear-gradient(90deg, var(--flash), var(--coral)); height: 100%; }
+  .mvp-voted-note { font-size: 12px; color: var(--text-dim); margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<div class="flash-overlay" id="flashOverlay"></div>
+<div class="toast" id="toast"></div>
+
+<div class="app">
+
+  <!-- GATE: create or join a party -->
+  <div class="gate" id="gate">
+    <div class="headline">this party<br><span>needs a home.</span></div>
+    <div class="sub">Not for the internet. Just for the people who were there.</div>
+
+    <div id="recentParties" style="display:none;">
+      <label>Your parties</label>
+      <div id="recentPartiesList" class="recent-list"></div>
+    </div>
+
+    <label for="nameInput">Your name</label>
+    <input id="nameInput" type="text" placeholder="What should we call you?" maxlength="20" />
+
+    <label for="codeInput">Party name / code</label>
+    <input id="codeInput" type="text" placeholder="Leave blank to get a random one, or name your own" maxlength="24" style="text-transform:uppercase" />
+    <div class="err" id="gateErr"></div>
+
+    <div class="row">
+      <button class="ghost" id="joinBtn">Join party</button>
+      <button class="primary" id="createBtn">Start new party</button>
+    </div>
+  </div>
+
+  <!-- FEED: shown once inside a party -->
+  <div id="feedScreen" style="display:none; flex:1; display:flex; flex-direction:column;">
+    <header>
+      <div class="brand"><span class="dot"></span>AFTERGLOW</div>
+      <div class="party-stub">
+        <div>
+          <div class="label">Party code</div>
+          <div class="code" id="partyCodeDisplay">—</div>
+        </div>
+        <div class="stub-actions">
+          <button id="inviteBtn" title="Copy invite link">Invite</button>
+          <button id="endPartyBtn" title="End party & start Wrapped">End</button>
+          <button id="leaveBtn">Leave</button>
+        </div>
+      </div>
+      <div class="who-here" id="whoHere" style="display:none;"></div>
+      <div class="last-call-banner" id="lastCallBanner" style="display:none;"></div>
+    </header>
+
+    <main>
+      <div id="feed" class="feed"></div>
+      <div class="empty" id="emptyState" style="display:none;">
+        <div class="big">Nothing here yet</div>
+        <div>Be the first to drop a photo tonight.</div>
+      </div>
+    </main>
+
+    <div id="viewWrappedBtn" class="view-wrapped-btn" style="display:none;">🎉 View Party Wrapped</div>
+
+    <div class="capture-bar" id="captureBarWrap">
+      <div class="capture-spacer"></div>
+      <div class="capture-btn" id="captureBtn"></div>
+      <div class="library-btn" id="libraryBtn" title="Add from camera roll">🖼️</div>
+      <input type="file" id="fileInput" accept="image/*,video/*" multiple style="display:none;" />
+      <input type="file" id="videoCaptureInput" accept="video/*" capture="environment" style="display:none;" />
+    </div>
+  </div>
+
+</div>
+
+<!-- IN-APP CAMERA -->
+<div class="camera-overlay" id="cameraOverlay">
+  <div class="camera-video-wrap">
+    <video id="cameraVideo" autoplay playsinline muted></video>
+    <canvas id="captureCanvas" style="display:none;"></canvas>
+
+    <div class="camera-top-bar">
+      <div class="icon-btn" id="closeCameraBtn">✕</div>
+      <div class="rec-pill" id="recPill"><span class="rdot"></span>REC <span id="recTime">0:00</span></div>
+      <div class="icon-btn" id="switchCameraBtn">⟲</div>
+    </div>
+
+    <div class="camera-error" id="cameraError">
+      <div>Couldn't access your camera. You can still upload a photo or video from your library instead.</div>
+      <button id="cameraErrorFallback">Choose from library</button>
+    </div>
+  </div>
+
+  <div class="camera-bottom-bar">
+    <div class="mode-toggle">
+      <button id="photoModeBtn" class="active">Photo</button>
+      <button id="videoModeBtn">Video</button>
+    </div>
+    <div class="shutter-row">
+      <div class="shutter" id="shutterBtn"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PREVIEW / POST -->
+<div class="preview-overlay" id="previewOverlay">
+  <div class="preview-media-wrap">
+    <img id="previewImg" style="display:none;" />
+    <video id="previewVideo" style="display:none;" controls playsinline></video>
+  </div>
+  <div class="preview-bottom-bar">
+    <button class="retake" id="retakeBtn">Retake</button>
+    <button class="post" id="postBtn">Post to party</button>
+  </div>
+</div>
+
+<!-- BATCH REVIEW: pick which of many uploaded photos get featured -->
+<div class="batch-overlay" id="batchOverlay">
+  <div class="batch-top-bar">
+    <div class="icon-btn" id="batchCloseBtn">✕</div>
+    <div class="batch-title">Tap up to 2 to feature in the feed</div>
+    <div style="width:40px;"></div>
+  </div>
+  <div class="batch-grid" id="batchGrid"></div>
+  <div class="batch-bottom-bar">
+    <button class="post-batch-btn" id="batchPostBtn">Post <span id="batchCount">0</span> items</button>
+  </div>
+</div>
+
+<!-- PARTY WRAPPED -->
+<div class="wrapped-overlay" id="wrappedOverlay">
+  <div class="wrapped-top-bar">
+    <div class="icon-btn" id="wrappedCloseBtn">✕</div>
+    <div class="batch-title">Party Wrapped</div>
+    <div style="width:40px;"></div>
+  </div>
+  <div class="wrapped-content" id="wrappedContent"></div>
+</div>
+
+<!-- ====== FIREBASE SETUP ======
+  1. Go to https://console.firebase.google.com and create a free project.
+  2. In the project, click "Build > Firestore Database" > Create database > Start in test mode.
+  3. Click "Build > Storage" > Get started > Start in test mode.
+  4. Go to Project Settings (gear icon) > scroll to "Your apps" > click the </> (web) icon to register a web app.
+  5. Copy the firebaseConfig object it gives you and paste it below, replacing the placeholder.
+======================================= -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
+<script>
+  // ---- PASTE YOUR FIREBASE CONFIG HERE ----
+  const firebaseConfig = {
+    apiKey: "AIzaSyDukoNIDuDu-fFK27VNTnBIbYafvQUk2og",
+    authDomain: "party-app-97151.firebaseapp.com",
+    projectId: "party-app-97151",
+    storageBucket: "party-app-97151.firebasestorage.app",
+    messagingSenderId: "128776857220",
+    appId: "1:128776857220:web:8c5e5410539f9ba3d1c4d1"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+  const storage = firebase.storage();
+
+  // ---- State ----
+  let currentParty = localStorage.getItem('afterglow_party') || null;
+  let currentName = localStorage.getItem('afterglow_name') || '';
+  let unsubscribe = null;
+  let unsubscribeMembers = null;
+  const REACTIONS = ['🔥', '😂', '😍', '💀'];
+
+  const $ = (id) => document.getElementById(id);
+
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function fireFlash() {
+    const el = $('flashOverlay');
+    el.classList.remove('go');
+    void el.offsetWidth; // restart animation
+    el.classList.add('go');
+  }
+
+  function randomTilt() {
+    return (Math.random() * 1.2 - 0.6).toFixed(2) + 'deg';
+  }
+
+  function makeCode() {
+    const words = ['FOXES','NEON','ROOFTOP','DISCO','TIGERS','ECHO','COMET','RIVER'];
+    const w = words[Math.floor(Math.random() * words.length)];
+    const n = Math.floor(10 + Math.random() * 89);
+    return `${w}-${n}`;
+  }
+
+  function sanitizeCode(raw) {
+    return raw
+      .trim()
+      .toUpperCase()
+      .replace(/[\/\\.#$\[\]]/g, '') // strip characters that break Firestore document IDs
+      .replace(/\s+/g, ' ') // collapse repeated spaces
+      .slice(0, 24);
+  }
+
+  // Same cleanup as sanitizeCode, but keeps the casing you actually typed —
+  // used only for display, never for matching/joining.
+  function sanitizeDisplayName(raw) {
+    return raw
+      .trim()
+      .replace(/[\/\\.#$\[\]]/g, '')
+      .replace(/\s+/g, ' ')
+      .slice(0, 24);
+  }
+
+  // ---- Party history: remember every party you've joined so you don't
+  // have to retype the code to get back in ----
+  function getPartyHistory() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('afterglow_history') || '[]');
+      // Normalize older entries that were saved as plain strings before
+      // display names existed.
+      return raw.map((entry) => typeof entry === 'string' ? { code: entry, displayName: entry } : entry);
+    } catch {
+      return [];
+    }
+  }
+
+  function addToPartyHistory(code, displayName) {
+    let history = getPartyHistory().filter((entry) => entry.code !== code);
+    history.unshift({ code, displayName: displayName || code });
+    history = history.slice(0, 8);
+    localStorage.setItem('afterglow_history', JSON.stringify(history));
+    renderRecentParties();
+  }
+
+  function removeFromPartyHistory(code) {
+    const history = getPartyHistory().filter((entry) => entry.code !== code);
+    localStorage.setItem('afterglow_history', JSON.stringify(history));
+    renderRecentParties();
+  }
+
+  function renderRecentParties() {
+    const history = getPartyHistory();
+    const wrap = $('recentParties');
+    const list = $('recentPartiesList');
+    if (!history.length) {
+      wrap.style.display = 'none';
+      return;
+    }
+    wrap.style.display = 'block';
+    list.innerHTML = '';
+    history.forEach(({ code, displayName }) => {
+      const item = document.createElement('div');
+      item.className = 'recent-item';
+      item.innerHTML = `<span class="code">${escapeHtml(displayName || code)}</span>
+                         <span class="recent-item-actions">
+                           <button class="recent-remove" title="Remove from list">✕</button>
+                           <span class="arrow">→</span>
+                         </span>`;
+      item.addEventListener('click', () => {
+        const name = $('nameInput').value.trim();
+        if (!name) return showErr('Enter your name first.');
+        enterParty(code, name, false);
+      });
+      item.querySelector('.recent-remove').addEventListener('click', (e) => {
+        e.stopPropagation();
+        removeFromPartyHistory(code);
+      });
+      list.appendChild(item);
+    });
+  }
+
+  // ---- Gate screen logic ----
+  $('nameInput').value = currentName;
+  renderRecentParties();
+
+  // If opened via an invite link (?party=CODE), prefill the code field
+  const urlParty = new URLSearchParams(location.search).get('party');
+  if (urlParty) {
+    $('codeInput').value = sanitizeCode(urlParty);
+  }
+
+  $('createBtn').addEventListener('click', async () => {
+    const name = $('nameInput').value.trim();
+    if (!name) return showErr('Enter your name first.');
+    const customRaw = $('codeInput').value.trim();
+    let code = customRaw ? sanitizeCode(customRaw) : makeCode();
+    if (customRaw && !code) return showErr('That name needs at least one letter or number.');
+    const displayName = customRaw ? sanitizeDisplayName(customRaw) : code;
+    await enterParty(code, name, true, displayName);
+  });
+  $('joinBtn').addEventListener('click', () => {
+    const name = $('nameInput').value.trim();
+    const code = sanitizeCode($('codeInput').value);
+    if (!name) return showErr('Enter your name first.');
+    if (!code) return showErr('Enter a party name/code to join.');
+    enterParty(code, name, false);
+  });
+  $('inviteBtn').addEventListener('click', async () => {
+    if (!currentParty) return;
+    const url = `${location.origin}${location.pathname}?party=${encodeURIComponent(currentParty)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast('Invite link copied!');
+    } catch (err) {
+      console.error('Clipboard failed:', err);
+      showToast(url); // fall back to showing the link directly if clipboard access is blocked
+    }
+  });
+
+  $('endPartyBtn').addEventListener('click', async () => {
+    if (!currentParty) return;
+    try {
+      await db.collection('parties').doc(currentParty).set({
+        wrappedTriggeredAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+      showToast('Party ended — Wrapped is ready!');
+    } catch (err) {
+      console.error('End party failed:', err);
+      showToast('Could not end the party — try again.');
+    }
+  });
+
+  $('leaveBtn').addEventListener('click', () => {
+    if (unsubscribe) unsubscribe();
+    if (unsubscribeMembers) unsubscribeMembers();
+    if (wrappedTickInterval) clearInterval(wrappedTickInterval);
+    localStorage.removeItem('afterglow_party');
+    currentParty = null;
+    currentPartyMeta = {};
+    $('feed').innerHTML = '';
+    $('whoHere').style.display = 'none';
+    $('lastCallBanner').style.display = 'none';
+    $('viewWrappedBtn').style.display = 'none';
+    $('feedScreen').style.display = 'none';
+    $('gate').style.display = 'flex';
+    renderRecentParties();
+  });
+
+  function showErr(msg) {
+    $('gateErr').textContent = msg;
+  }
+
+  async function enterParty(code, name, isNew, typedDisplayName) {
+    try {
+      const ref = db.collection('parties').doc(code);
+      const existing = await ref.get();
+
+      if (isNew) {
+        if (existing.exists) {
+          return showErr(`"${code}" is already taken — try a different name, or leave it blank for a random one.`);
+        }
+        await ref.set({
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          createdBy: name,
+          displayName: typedDisplayName || code
+        }, { merge: true });
+      } else if (!existing.exists) {
+        return showErr(`Couldn't find a party called "${code}". Double check the name/code with whoever invited you.`);
+      }
+
+      const displayName = isNew ? (typedDisplayName || code) : ((existing.data() || {}).displayName || code);
+
+      currentName = name;
+      currentParty = code;
+      localStorage.setItem('afterglow_name', name);
+      localStorage.setItem('afterglow_party', code);
+      addToPartyHistory(code, displayName);
+
+      // Record that this person is in the party (doesn't require the doc
+      // to already exist — set+merge creates it if needed too)
+      await ref.set({
+        members: { [name]: firebase.firestore.FieldValue.serverTimestamp() }
+      }, { merge: true });
+
+      $('gate').style.display = 'none';
+      $('feedScreen').style.display = 'flex';
+      $('partyCodeDisplay').textContent = displayName;
+      listenToFeed(code);
+      listenToMembers(code);
+      showToast(isNew ? `Party ${displayName} started` : `Joined ${displayName}`);
+    } catch (err) {
+      console.error('enterParty failed:', err);
+      showErr('Something went wrong: ' + (err.message || err.code || 'unknown error'));
+    }
+  }
+
+  // ---- Feed rendering ----
+  let cardCache = new Map();
+  let photosDataCache = new Map();
+
+  function listenToFeed(code) {
+    if (unsubscribe) unsubscribe();
+    cardCache = new Map();
+    photosDataCache = new Map();
+    unsubscribe = db.collection('parties').doc(code).collection('photos')
+      .orderBy('createdAt', 'desc')
+      .onSnapshot((snap) => {
+        const feed = $('feed');
+        const empty = $('emptyState');
+        if (snap.empty) {
+          feed.innerHTML = '';
+          cardCache.clear();
+          photosDataCache.clear();
+          empty.style.display = 'block';
+          return;
+        }
+        empty.style.display = 'none';
+
+        // Only rebuild the specific cards that changed — leaves untouched
+        // photos/videos alone instead of reloading everything on screen.
+        snap.docChanges().forEach((change) => {
+          if (change.type === 'removed') {
+            const node = cardCache.get(change.doc.id);
+            if (node) node.remove();
+            cardCache.delete(change.doc.id);
+            photosDataCache.delete(change.doc.id);
+            return;
+          }
+          const newCard = renderCard(change.doc.id, change.doc.data());
+          const existing = cardCache.get(change.doc.id);
+          if (existing) existing.replaceWith(newCard);
+          cardCache.set(change.doc.id, newCard);
+          photosDataCache.set(change.doc.id, change.doc.data());
+        });
+
+        // Re-order without recreating nodes that didn't change
+        const frag = document.createDocumentFragment();
+        snap.docs.forEach((doc) => {
+          const node = cardCache.get(doc.id);
+          if (node) frag.appendChild(node);
+        });
+        feed.innerHTML = '';
+        feed.appendChild(frag);
+      }, (err) => {
+        console.error(err);
+        showToast('Could not load feed — check Firebase setup.');
+      });
+  }
+
+  // ---- Party Wrapped: auto-triggers a set number of hours after the party
+  // starts, with a manual override and a last-call warning beforehand ----
+  const WRAPPED_DELAY_HOURS = 12;
+  const LAST_CALL_HOURS = 2;
+  let currentPartyMeta = {};
+  let wrappedTickInterval = null;
+  let autoWrapAttempted = false;
+
+  function getWrapDeadline(meta) {
+    if (!meta || !meta.createdAt || !meta.createdAt.toDate) return null;
+    return new Date(meta.createdAt.toDate().getTime() + WRAPPED_DELAY_HOURS * 60 * 60 * 1000);
+  }
+
+  function formatCountdown(ms) {
+    const totalMinutes = Math.max(0, Math.round(ms / 60000));
+    const h = Math.floor(totalMinutes / 60);
+    const m = totalMinutes % 60;
+    if (h > 0) return `${h}h ${m}m`;
+    return `${m}m`;
+  }
+
+  function renderWrappedStatus() {
+    const banner = $('lastCallBanner');
+    const wrappedBtn = $('viewWrappedBtn');
+    const captureBar = $('captureBarWrap');
+    const endBtn = $('endPartyBtn');
+
+    const isWrapped = !!currentPartyMeta.wrappedTriggeredAt;
+    const deadline = getWrapDeadline(currentPartyMeta);
+
+    if (isWrapped) {
+      banner.style.display = 'none';
+      wrappedBtn.style.display = 'block';
+      captureBar.style.display = 'none';
+      endBtn.style.display = 'none';
+      return;
+    }
+
+    wrappedBtn.style.display = 'none';
+    captureBar.style.display = 'flex';
+    endBtn.style.display = 'inline-block';
+
+    if (!deadline) {
+      banner.style.display = 'none';
+      return;
+    }
+    const msLeft = deadline.getTime() - Date.now();
+    if (msLeft <= LAST_CALL_HOURS * 60 * 60 * 1000) {
+      banner.style.display = 'block';
+      banner.textContent = msLeft > 0
+        ? `⏳ Wrapped starts in ${formatCountdown(msLeft)} — last call for photos!`
+        : `⏳ Wrapped is starting…`;
+    } else {
+      banner.style.display = 'none';
+    }
+  }
+
+  async function maybeAutoTriggerWrapped() {
+    if (autoWrapAttempted || !currentParty) return;
+    const deadline = getWrapDeadline(currentPartyMeta);
+    if (!deadline || currentPartyMeta.wrappedTriggeredAt) return;
+    if (Date.now() < deadline.getTime()) return;
+    autoWrapAttempted = true;
+    try {
+      await db.collection('parties').doc(currentParty).set({
+        wrappedTriggeredAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+    } catch (err) {
+      console.error('Auto-wrap failed:', err);
+      autoWrapAttempted = false;
+    }
+  }
+
+  function listenToMembers(code) {
+    if (unsubscribeMembers) unsubscribeMembers();
+    autoWrapAttempted = false;
+    unsubscribeMembers = db.collection('parties').doc(code)
+      .onSnapshot((doc) => {
+        const data = doc.data() || {};
+        currentPartyMeta = data;
+        const members = data.members ? Object.keys(data.members) : [];
+        const whoHere = $('whoHere');
+        if (!members.length) {
+          whoHere.style.display = 'none';
+        } else {
+          whoHere.style.display = 'block';
+          const names = members.sort();
+          const shown = names.slice(0, 4).map((n) => `<b>${escapeHtml(n)}</b>`).join(', ');
+          const extra = names.length > 4 ? ` +${names.length - 4} more` : '';
+          whoHere.innerHTML = `${names.length} here: ${shown}${extra}`;
+        }
+        renderWrappedStatus();
+        maybeAutoTriggerWrapped();
+      }, (err) => console.error('members listener failed:', err));
+
+    if (wrappedTickInterval) clearInterval(wrappedTickInterval);
+    wrappedTickInterval = setInterval(() => {
+      renderWrappedStatus();
+      maybeAutoTriggerWrapped();
+    }, 30000);
+  }
+
+  $('viewWrappedBtn').addEventListener('click', () => {
+    renderWrappedContent();
+    $('wrappedOverlay').classList.add('open');
+  });
+  $('wrappedCloseBtn').addEventListener('click', () => {
+    $('wrappedOverlay').classList.remove('open');
+  });
+
+  function reactionTotal(reactions, emoji) {
+    if (!reactions) return 0;
+    let c = 0;
+    Object.values(reactions).forEach((arr) => { if (arr.includes(emoji)) c++; });
+    return c;
+  }
+
+  function renderWrappedContent() {
+    const posts = Array.from(photosDataCache.values());
+    let totalItems = 0, totalVideos = 0, totalComments = 0, totalReactions = 0;
+    const byPoster = {};
+
+    posts.forEach((p) => {
+      const items = (p.items && p.items.length) ? p.items : [{ type: p.type }];
+      totalItems += items.length;
+      items.forEach((it) => { if ((it.type || '').startsWith('video')) totalVideos++; });
+      totalComments += (p.comments || []).length;
+      if (p.reactions) Object.values(p.reactions).forEach((arr) => { totalReactions += arr.length; });
+      const poster = p.postedBy || 'someone';
+      byPoster[poster] = (byPoster[poster] || 0) + items.length;
+    });
+
+    let topPoster = null, topPosterCount = 0;
+    Object.entries(byPoster).forEach(([name, count]) => {
+      if (count > topPosterCount) { topPoster = name; topPosterCount = count; }
+    });
+
+    const awardDefs = [
+      { key: '🔥', label: 'Most 🔥\'d Photo' },
+      { key: '😂', label: 'Funniest Photo' },
+      { key: '😍', label: 'Most Loved Photo' },
+      { key: '💀', label: 'Most Chaotic Photo' }
+    ];
+
+    const awardsHtml = awardDefs.map(({ key, label }) => {
+      let best = null, bestCount = 0;
+      posts.forEach((p) => {
+        const count = reactionTotal(p.reactions, key);
+        if (count > bestCount) { bestCount = count; best = p; }
+      });
+      if (!best || bestCount === 0) return '';
+      const { items, pinned } = normalizeItems(best);
+      const media = items[pinned[0]] || items[0];
+      const isVideo = (media.type || '').startsWith('video');
+      const mediaTag = isVideo
+        ? `<video src="${media.url}" muted playsinline preload="metadata"></video>`
+        : `<img src="${media.url}" loading="lazy" />`;
+      return `<div class="award-card">
+                <div class="award-label">${label}</div>
+                <div class="award-media">${mediaTag}</div>
+                <div class="award-meta">by ${escapeHtml(best.postedBy || 'someone')} · ${key} ×${bestCount}</div>
+              </div>`;
+    }).join('');
+
+    const memberNames = currentPartyMeta.members ? Object.keys(currentPartyMeta.members).sort() : [];
+    const mvpVotes = currentPartyMeta.mvpVotes || {};
+    const myVote = mvpVotes[currentName];
+    let mvpHtml;
+    if (!myVote) {
+      mvpHtml = `<div class="mvp-options">${memberNames.map((n) =>
+        `<button class="mvp-option" data-name="${escapeHtml(n)}">${escapeHtml(n)}</button>`).join('')}</div>`;
+    } else {
+      const tally = {};
+      Object.values(mvpVotes).forEach((n) => { tally[n] = (tally[n] || 0) + 1; });
+      const maxVotes = Math.max(1, ...Object.values(tally));
+      const rows = Object.entries(tally).sort((a, b) => b[1] - a[1]).map(([name, count]) => `
+        <div class="mvp-bar-row">
+          <div class="mvp-name-line"><span>${name === myVote ? '🏆 ' : ''}${escapeHtml(name)}</span><span>${count}</span></div>
+          <div class="mvp-bar-track"><div class="mvp-bar-fill" style="width:${(count / maxVotes) * 100}%"></div></div>
+        </div>`).join('');
+      mvpHtml = rows + `<div class="mvp-voted-note">You voted for ${escapeHtml(myVote)}.</div>`;
+    }
+
+    $('wrappedContent').innerHTML = `
+      <div class="wrapped-hero">the night,<br><span>wrapped.</span></div>
+      <div class="wrapped-sub">${escapeHtml(currentPartyMeta.displayName || currentParty)}</div>
+
+      <div class="wrapped-stats-grid">
+        <div class="wrapped-stat"><div class="num">${totalItems}</div><div class="lbl">Photos &amp; videos</div></div>
+        <div class="wrapped-stat"><div class="num">${totalVideos}</div><div class="lbl">Videos</div></div>
+        <div class="wrapped-stat"><div class="num">${memberNames.length}</div><div class="lbl">People here</div></div>
+        <div class="wrapped-stat"><div class="num">${totalReactions}</div><div class="lbl">Reactions given</div></div>
+        <div class="wrapped-stat"><div class="num">${totalComments}</div><div class="lbl">Comments</div></div>
+        <div class="wrapped-stat"><div class="num">${topPoster ? topPosterCount : '—'}</div><div class="lbl">${topPoster ? escapeHtml(topPoster) + '\'s photos' : 'Top photographer'}</div></div>
+      </div>
+
+      <div class="wrapped-section-title">The Awards</div>
+      ${awardsHtml || '<div class="wrapped-sub">Not enough reactions yet to hand out awards.</div>'}
+
+      <div class="wrapped-section-title">MVP of the Night</div>
+      <div id="mvpVoteArea">${mvpHtml}</div>
+    `;
+
+    document.querySelectorAll('.mvp-option').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const votedFor = btn.dataset.name;
+        try {
+          await db.collection('parties').doc(currentParty).update({
+            [`mvpVotes.${currentName}`]: votedFor
+          });
+          renderWrappedContent();
+        } catch (err) {
+          console.error('MVP vote failed:', err);
+          showToast('Could not submit your vote.');
+        }
+      });
+    });
+  }
+
+  function normalizeItems(data) {
+    if (data.items && Array.isArray(data.items) && data.items.length) {
+      const pinned = (data.pinned && data.pinned.length) ? data.pinned : [0];
+      return { items: data.items, pinned };
+    }
+    // Backward compatibility with older single-photo docs
+    return { items: [{ url: data.url, type: data.type }], pinned: [0] };
+  }
+
+  function createMediaEl(item, small) {
+    const wrap = document.createElement('div');
+    wrap.className = 'media-item';
+
+    const isVideo = (item.type || '').startsWith('video');
+    const el = document.createElement(isVideo ? 'video' : 'img');
+    el.src = item.url;
+    if (isVideo) {
+      el.controls = true;
+      el.playsInline = true;
+      el.preload = 'metadata';
+    } else {
+      el.loading = 'lazy';
+      el.decoding = 'async';
+    }
+    wrap.appendChild(el);
+
+    const dl = document.createElement('a');
+    dl.className = 'dl-btn';
+    dl.href = item.url;
+    dl.download = isVideo ? 'afterglow-video' : 'afterglow-photo';
+    dl.target = '_blank';
+    dl.rel = 'noopener';
+    dl.title = 'Save to your phone';
+    dl.textContent = '⬇';
+    dl.addEventListener('click', (e) => e.stopPropagation());
+    wrap.appendChild(dl);
+
+    return wrap;
+  }
+
+  function renderCard(id, data) {
+    const { items, pinned } = normalizeItems(data);
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.setProperty('--tilt', randomTilt());
+
+    const mediaWrap = document.createElement('div');
+    mediaWrap.className = 'media-wrap';
+
+    const pinnedItems = pinned.map((i) => items[i]).filter(Boolean);
+    const extraIndices = items.map((_, i) => i).filter((i) => !pinned.includes(i));
+
+    const pinGrid = document.createElement('div');
+    pinGrid.className = 'pin-grid ' + (pinnedItems.length === 2 ? 'two' : 'one');
+    pinnedItems.forEach((item) => pinGrid.appendChild(createMediaEl(item)));
+    mediaWrap.appendChild(pinGrid);
+
+    if (extraIndices.length > 0) {
+      const morePill = document.createElement('button');
+      morePill.className = 'more-pill';
+      morePill.textContent = `+${extraIndices.length} more`;
+      const expandGrid = document.createElement('div');
+      expandGrid.className = 'expand-grid';
+      extraIndices.forEach((i) => expandGrid.appendChild(createMediaEl(items[i], true)));
+      morePill.addEventListener('click', () => {
+        const isOpen = expandGrid.classList.toggle('open');
+        morePill.textContent = isOpen ? 'Show less' : `+${extraIndices.length} more`;
+      });
+      mediaWrap.appendChild(morePill);
+      mediaWrap.appendChild(expandGrid);
+    }
+
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    const time = data.createdAt && data.createdAt.toDate ? data.createdAt.toDate() : new Date();
+    meta.innerHTML = `<div class="who">by <b>${escapeHtml(data.postedBy || 'someone')}</b></div>
+                       <div class="time">${formatTime(time)}</div>`;
+
+    const reactions = document.createElement('div');
+    reactions.className = 'reactions';
+    const myReactions = (data.reactions && data.reactions[currentName]) || [];
+    REACTIONS.forEach((emoji) => {
+      const count = countReaction(data.reactions, emoji);
+      const btn = document.createElement('button');
+      btn.className = 'react-btn' + (myReactions.includes(emoji) ? ' active' : '');
+      btn.innerHTML = `${emoji} <span class="n">${count > 0 ? count : ''}</span>`;
+      btn.addEventListener('click', () => toggleReaction(id, emoji, myReactions.includes(emoji)));
+      reactions.appendChild(btn);
+    });
+
+    const commentsWrap = document.createElement('div');
+    commentsWrap.className = 'comments';
+    const list = document.createElement('div');
+    list.className = 'comment-list';
+    (data.comments || []).forEach((c) => {
+      const line = document.createElement('div');
+      line.className = 'comment-line';
+      line.innerHTML = `<b>${escapeHtml(c.by || 'someone')}</b>${escapeHtml(c.text || '')}`;
+      list.appendChild(line);
+    });
+    commentsWrap.appendChild(list);
+
+    const form = document.createElement('div');
+    form.className = 'comment-form';
+    const input = document.createElement('input');
+    input.placeholder = 'Add a comment…';
+    input.maxLength = 140;
+    const sendBtn = document.createElement('button');
+    sendBtn.textContent = '↑';
+    const submit = () => {
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      addComment(id, text);
+    };
+    sendBtn.addEventListener('click', submit);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+    form.appendChild(input);
+    form.appendChild(sendBtn);
+    commentsWrap.appendChild(form);
+
+    card.appendChild(mediaWrap);
+    card.appendChild(meta);
+    card.appendChild(reactions);
+    card.appendChild(commentsWrap);
+    return card;
+  }
+
+  async function addComment(postId, text) {
+    const ref = db.collection('parties').doc(currentParty).collection('photos').doc(postId);
+    try {
+      await ref.update({
+        comments: firebase.firestore.FieldValue.arrayUnion({ by: currentName, text, createdAt: Date.now() })
+      });
+    } catch (err) {
+      console.error(err);
+      showToast('Could not post comment.');
+    }
+  }
+
+  function countReaction(reactions, emoji) {
+    if (!reactions) return 0;
+    let c = 0;
+    Object.values(reactions).forEach((arr) => { if (arr.includes(emoji)) c++; });
+    return c;
+  }
+
+  async function toggleReaction(photoId, emoji, isActive) {
+    const ref = db.collection('parties').doc(currentParty).collection('photos').doc(photoId);
+    const field = `reactions.${currentName}`;
+    await db.runTransaction(async (t) => {
+      const doc = await t.get(ref);
+      const data = doc.data() || {};
+      const reactions = data.reactions || {};
+      let mine = reactions[currentName] || [];
+      if (isActive) {
+        mine = mine.filter((e) => e !== emoji);
+      } else {
+        mine = [...mine, emoji];
+      }
+      reactions[currentName] = mine;
+      t.update(ref, { reactions });
+    });
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+
+  function formatTime(date) {
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  // ---- Compress photos before upload: smaller files = faster posting and
+  // faster loading for everyone else in the party. Skips videos (compressing
+  // video client-side is much heavier and out of scope for now).
+  function compressImage(blob, maxDim = 1600, quality = 0.82) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      const objUrl = URL.createObjectURL(blob);
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width > height) { height = Math.round(height * maxDim / width); width = maxDim; }
+          else { width = Math.round(width * maxDim / height); height = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        canvas.toBlob((out) => {
+          URL.revokeObjectURL(objUrl);
+          resolve(out || blob);
+        }, 'image/jpeg', quality);
+      };
+      img.onerror = () => { URL.revokeObjectURL(objUrl); resolve(blob); }; // fall back to original if decoding fails
+      img.src = objUrl;
+    });
+  }
+
+  async function prepareForUpload(blob, mimeType) {
+    if (!mimeType.startsWith('image')) return blob; // leave videos untouched
+    if (blob.size < 400 * 1024) return blob; // already small — skip the decode/encode round trip
+    try {
+      return await compressImage(blob);
+    } catch (err) {
+      console.error('Compression failed, using original file:', err);
+      return blob;
+    }
+  }
+
+  // ---- Shared upload function (used by camera capture and file fallback) ----
+  async function uploadToStorage(blob, mimeType) {
+    const uploadBlob = await prepareForUpload(blob, mimeType);
+    const ext = mimeType.includes('mp4') ? 'mp4' : mimeType.startsWith('video') ? 'webm' : 'jpg';
+    const path = `parties/${currentParty}/${Date.now()}_${Math.random().toString(36).slice(2,7)}.${ext}`;
+    const ref = storage.ref(path);
+    await ref.put(uploadBlob, { contentType: mimeType });
+    return ref.getDownloadURL();
+  }
+
+  // Uploads several files at once (instead of one-at-a-time) to cut wall-clock
+  // time for bulk uploads. Caps concurrency so it doesn't try to blast every
+  // photo at the network simultaneously.
+  async function uploadManyToStorage(files, mimeTypes, concurrency, onProgress) {
+    const results = new Array(files.length);
+    let nextIndex = 0;
+    let completed = 0;
+
+    async function worker() {
+      while (nextIndex < files.length) {
+        const i = nextIndex++;
+        const url = await uploadToStorage(files[i], mimeTypes[i]);
+        results[i] = { url, type: mimeTypes[i] };
+        completed++;
+        if (onProgress) onProgress(completed, files.length);
+      }
+    }
+
+    const workerCount = Math.min(concurrency, files.length);
+    await Promise.all(Array.from({ length: workerCount }, () => worker()));
+    return results;
+  }
+
+  async function uploadMedia(blob, mimeType, postedBy, opts = {}) {
+    if (!currentParty) return;
+    if (!opts.silent) {
+      fireFlash();
+      showToast('Uploading…');
+    }
+    try {
+      const url = await uploadToStorage(blob, mimeType);
+      await db.collection('parties').doc(currentParty).collection('photos').add({
+        items: [{ url, type: mimeType }],
+        pinned: [0],
+        postedBy,
+        reactions: {},
+        comments: [],
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      if (!opts.silent) showToast('Posted!');
+    } catch (err) {
+      console.error(err);
+      showToast('Upload failed — check Firebase setup.');
+    }
+  }
+
+  // ---- In-app camera ----
+  let mediaStream = null;
+  let facingMode = 'environment'; // 'environment' = back camera, 'user' = front
+  let cameraMode = 'photo'; // 'photo' | 'video'
+  let mediaRecorder = null;
+  let recordedChunks = [];
+  let recordTimerInterval = null;
+  let recordSeconds = 0;
+  let capturedBlob = null;
+  let capturedType = null;
+
+  $('captureBtn').addEventListener('click', openCamera);
+  $('closeCameraBtn').addEventListener('click', closeCamera);
+  $('switchCameraBtn').addEventListener('click', switchCamera);
+  $('photoModeBtn').addEventListener('click', () => setCameraMode('photo'));
+  $('videoModeBtn').addEventListener('click', () => setCameraMode('video'));
+  $('shutterBtn').addEventListener('click', onShutterPress);
+  $('cameraErrorFallback').addEventListener('click', () => { closeCamera(); $('fileInput').click(); });
+  $('retakeBtn').addEventListener('click', retake);
+  $('postBtn').addEventListener('click', postCaptured);
+
+  async function openCamera() {
+    $('cameraOverlay').classList.add('open');
+    $('cameraError').classList.remove('show');
+    await startStream();
+  }
+
+  async function startStream() {
+    stopStream();
+    try {
+      mediaStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode },
+        audio: cameraMode === 'video'
+      });
+      const video = $('cameraVideo');
+      video.srcObject = mediaStream;
+      video.classList.toggle('front', facingMode === 'user');
+      $('cameraError').classList.remove('show');
+    } catch (err) {
+      console.error('Camera access failed:', err);
+      $('cameraError').classList.add('show');
+    }
+  }
+
+  function stopStream() {
+    if (mediaStream) {
+      mediaStream.getTracks().forEach((t) => t.stop());
+      mediaStream = null;
+    }
+  }
+
+  function closeCamera() {
+    if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+    stopStream();
+    $('cameraOverlay').classList.remove('open');
+  }
+
+  async function switchCamera() {
+    facingMode = facingMode === 'environment' ? 'user' : 'environment';
+    await startStream();
+  }
+
+  function setCameraMode(mode) {
+    cameraMode = mode;
+    $('photoModeBtn').classList.toggle('active', mode === 'photo');
+    $('videoModeBtn').classList.toggle('active', mode === 'video');
+    $('shutterBtn').classList.toggle('video-mode', mode === 'video');
+  }
+
+  function onShutterPress() {
+    if (cameraMode === 'photo') {
+      capturePhoto();
+    } else {
+      // In-browser video recording isn't reliably playable on iOS Safari yet,
+      // so for video specifically we hand off to the phone's native recorder,
+      // then bring the result straight back into our preview/post flow.
+      closeCamera();
+      $('videoCaptureInput').click();
+    }
+  }
+
+  $('videoCaptureInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    capturedBlob = file;
+    capturedType = file.type || 'video/mp4';
+    stopStream();
+    $('cameraOverlay').classList.remove('open');
+    $('previewOverlay').classList.add('open');
+    $('previewVideo').src = URL.createObjectURL(capturedBlob);
+    $('previewVideo').style.display = 'block';
+    $('previewImg').style.display = 'none';
+    e.target.value = '';
+  });
+
+  const MAX_PHOTO_DIMENSION = 1600;
+
+  function capturePhoto() {
+    const video = $('cameraVideo');
+    const canvas = $('captureCanvas');
+    let width = video.videoWidth;
+    let height = video.videoHeight;
+    if (width > MAX_PHOTO_DIMENSION || height > MAX_PHOTO_DIMENSION) {
+      if (width > height) { height = Math.round(height * MAX_PHOTO_DIMENSION / width); width = MAX_PHOTO_DIMENSION; }
+      else { width = Math.round(width * MAX_PHOTO_DIMENSION / height); height = MAX_PHOTO_DIMENSION; }
+    }
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (facingMode === 'user') {
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1, 1);
+    }
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob((blob) => {
+      capturedBlob = blob;
+      capturedType = 'image/jpeg';
+      showPreview();
+    }, 'image/jpeg', 0.82);
+  }
+
+  function startRecording() {
+    if (!mediaStream) return;
+    recordedChunks = [];
+    const candidates = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+    const mimeType = candidates.find((t) => MediaRecorder.isTypeSupported(t)) || '';
+    mediaRecorder = mimeType ? new MediaRecorder(mediaStream, { mimeType }) : new MediaRecorder(mediaStream);
+    mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      const outType = mimeType || 'video/webm';
+      capturedBlob = new Blob(recordedChunks, { type: outType });
+      capturedType = outType;
+      clearInterval(recordTimerInterval);
+      $('recPill').classList.remove('show');
+      $('shutterBtn').classList.remove('recording');
+      showPreview();
+    };
+    mediaRecorder.start();
+    recordSeconds = 0;
+    $('recTime').textContent = '0:00';
+    $('recPill').classList.add('show');
+    $('shutterBtn').classList.add('recording');
+    recordTimerInterval = setInterval(() => {
+      recordSeconds++;
+      const m = Math.floor(recordSeconds / 60);
+      const s = String(recordSeconds % 60).padStart(2, '0');
+      $('recTime').textContent = `${m}:${s}`;
+      if (recordSeconds >= 30) mediaRecorder.stop(); // 30s cap for a party clip
+    }, 1000);
+  }
+
+  function showPreview() {
+    stopStream();
+    $('cameraOverlay').classList.remove('open');
+    $('previewOverlay').classList.add('open');
+    if (capturedType.startsWith('video')) {
+      $('previewVideo').src = URL.createObjectURL(capturedBlob);
+      $('previewVideo').style.display = 'block';
+      $('previewImg').style.display = 'none';
+    } else {
+      $('previewImg').src = URL.createObjectURL(capturedBlob);
+      $('previewImg').style.display = 'block';
+      $('previewVideo').style.display = 'none';
+    }
+  }
+
+  function retake() {
+    $('previewOverlay').classList.remove('open');
+    capturedBlob = null;
+    openCamera();
+  }
+
+  async function postCaptured() {
+    if (!capturedBlob) return;
+    $('previewOverlay').classList.remove('open');
+    await uploadMedia(capturedBlob, capturedType, currentName);
+    capturedBlob = null;
+  }
+
+  // iOS sometimes reports a blank file.type for videos picked from the Photos
+  // library, which breaks photo/video detection downstream — fall back to
+  // guessing from the filename extension when that happens.
+  function resolveMimeType(file) {
+    if (file.type) return file.type;
+    const name = (file.name || '').toLowerCase();
+    if (name.endsWith('.mov') || name.endsWith('.qt')) return 'video/quicktime';
+    if (name.endsWith('.mp4') || name.endsWith('.m4v')) return 'video/mp4';
+    if (name.endsWith('.heic')) return 'image/heic';
+    if (name.endsWith('.png')) return 'image/png';
+    return 'image/jpeg';
+  }
+
+  // ---- Library button: bulk upload from camera roll ----
+  $('libraryBtn').addEventListener('click', () => $('fileInput').click());
+
+  // ---- File picker: single file uploads immediately, multiple opens the pin picker ----
+  $('fileInput').addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length || !currentParty) return;
+
+    if (files.length === 1) {
+      await uploadMedia(files[0], resolveMimeType(files[0]), currentName);
+      e.target.value = '';
+    } else {
+      openBatchReview(files);
+      e.target.value = '';
+    }
+  });
+
+  // ---- Batch review: choose which 1-2 photos get featured before posting ----
+  let batchFiles = [];
+  let batchPinned = new Set();
+
+  function openBatchReview(files) {
+    batchFiles = files;
+    batchPinned = new Set();
+    const grid = $('batchGrid');
+    grid.innerHTML = '';
+    files.forEach((file, index) => {
+      const thumb = document.createElement('div');
+      thumb.className = 'batch-thumb';
+      const mimeType = resolveMimeType(file);
+      const el = document.createElement(mimeType.startsWith('video') ? 'video' : 'img');
+      el.src = URL.createObjectURL(file);
+      if (mimeType.startsWith('video')) { el.muted = true; el.preload = 'metadata'; }
+      const badge = document.createElement('div');
+      badge.className = 'pin-badge';
+      badge.textContent = '☆';
+      thumb.appendChild(el);
+      thumb.appendChild(badge);
+      thumb.addEventListener('click', () => toggleBatchPin(index, thumb, badge));
+      grid.appendChild(thumb);
+    });
+    updateBatchCount();
+    $('batchOverlay').classList.add('open');
+  }
+
+  function toggleBatchPin(index, thumb, badge) {
+    if (batchPinned.has(index)) {
+      batchPinned.delete(index);
+      thumb.classList.remove('pinned');
+      badge.textContent = '☆';
+    } else {
+      if (batchPinned.size >= 2) {
+        showToast('You can feature up to 2 photos.');
+        return;
+      }
+      batchPinned.add(index);
+      thumb.classList.add('pinned');
+      badge.textContent = '★';
+    }
+  }
+
+  function updateBatchCount() {
+    $('batchCount').textContent = batchFiles.length;
+  }
+
+  $('batchCloseBtn').addEventListener('click', () => {
+    $('batchOverlay').classList.remove('open');
+    batchFiles = [];
+    batchPinned.clear();
+  });
+
+  $('batchPostBtn').addEventListener('click', async () => {
+    const files = batchFiles;
+    const pinnedIndices = batchPinned.size ? Array.from(batchPinned).sort((a,b) => a-b) : files.map((_, i) => i).slice(0, 2);
+    $('batchOverlay').classList.remove('open');
+    if (!files.length || !currentParty) return;
+
+    showToast(`Uploading 0 of ${files.length}…`);
+    try {
+      const mimeTypes = files.map(resolveMimeType);
+      const items = await uploadManyToStorage(files, mimeTypes, 6, (done, total) => {
+        showToast(`Uploading ${done} of ${total}…`);
+      });
+      fireFlash();
+      await db.collection('parties').doc(currentParty).collection('photos').add({
+        items,
+        pinned: pinnedIndices,
+        postedBy: currentName,
+        reactions: {},
+        comments: [],
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      showToast(`Posted ${items.length} photos/videos!`);
+    } catch (err) {
+      console.error(err);
+      showToast('Upload failed — check Firebase setup.');
+    }
+    batchFiles = [];
+    batchPinned.clear();
+  });
+
+  // ---- Resume session if already in a party ----
+  if (currentParty && currentName) {
+    $('gate').style.display = 'none';
+    $('feedScreen').style.display = 'flex';
+    $('partyCodeDisplay').textContent = currentParty; // placeholder until the real display name loads
+    listenToFeed(currentParty);
+    listenToMembers(currentParty);
+    const partyRef = db.collection('parties').doc(currentParty);
+    partyRef.get().then((doc) => {
+      const displayName = (doc.data() && doc.data().displayName) || currentParty;
+      $('partyCodeDisplay').textContent = displayName;
+    }).catch((err) => console.error('Could not load party info:', err));
+    partyRef.set({
+      members: { [currentName]: firebase.firestore.FieldValue.serverTimestamp() }
+    }, { merge: true }).catch((err) => console.error('Could not refresh membership:', err));
+  }
+</script>
+
+</body>
+</html>
